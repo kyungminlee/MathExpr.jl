@@ -6,12 +6,12 @@ makedocs(;
     pages=[
         "Home" => "index.md",
     ],
-    repo="https://github.com/kyungminlee/MathExpr.jl/blob/{commit}{path}#L{line}",
     sitename="MathExpr.jl",
     authors="Kyungmin Lee",
+    warnonly=[:missing_docs],
 )
 
 deploydocs(;
     repo="github.com/kyungminlee/MathExpr.jl",
-    devbranch="dev",
+    devbranch="main",
 )

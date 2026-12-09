@@ -64,8 +64,8 @@ julia> inv([2.0 0.0; 1.0 3.0])
 [docs-dev-img]: https://img.shields.io/badge/docs-dev-blue.svg
 [docs-dev-url]: http://kyungminlee.org/MathExpr.jl/dev
 
-[githubaction-img]: https://github.com/kyungminlee/MathExpr.jl/workflows/Build/badge.svg
-[githubaction-url]: https://github.com/kyungminlee/MathExpr.jl/actions?query=workflow%3ABuild
+[githubaction-img]: https://github.com/kyungminlee/MathExpr.jl/actions/workflows/CI.yml/badge.svg?branch=main
+[githubaction-url]: https://github.com/kyungminlee/MathExpr.jl/actions/workflows/CI.yml
 
 [codecov-img]: https://codecov.io/gh/kyungminlee/MathExpr.jl/branch/main/graph/badge.svg
 [codecov-url]: https://codecov.io/gh/kyungminlee/MathExpr.jl

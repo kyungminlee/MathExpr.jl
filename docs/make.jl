@@ -8,7 +8,6 @@ makedocs(;
     ],
     sitename="MathExpr.jl",
     authors="Kyungmin Lee",
-    warnonly=[:missing_docs],
 )
 
 deploydocs(;

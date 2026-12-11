@@ -3,7 +3,7 @@ import LinearAlgebra
 export determinant
 export inverse
 
-ScalarType = Union{Integer, Complex{<:Integer}, <:Rational, Complex{<:Rational}}
+const ScalarType = Union{Integer, Complex{<:Integer}, <:Rational, Complex{<:Rational}}
 
 function get_cofactor_matrix_unsafe!(
     out::AbstractMatrix{I1},
@@ -32,6 +32,25 @@ function determinant_unsafe(mat::AbstractMatrix{S}) where {S<:ScalarType}
     return D
 end
 
+"""
+    determinant(mat::AbstractMatrix)
+
+Return the determinant of the square matrix `mat`.
+
+For matrices of integers, rationals, and complex numbers thereof, the determinant is
+computed exactly by cofactor expansion, and the result has the element type of `mat`.
+For matrices of (real or complex) floating point numbers, `LinearAlgebra.det` is called.
+
+Throws `ArgumentError` if an exact matrix is not square or is empty.
+
+# Examples
+```jldoctest
+julia> using MathExpr
+
+julia> determinant([2 0; 1 3])
+6
+```
+"""
 function determinant(mat::AbstractMatrix{S}) where {S<:ScalarType}
     n, m = size(mat)
     n != m && throw(ArgumentError("matrix needs to be square"))
@@ -42,6 +61,27 @@ end
 determinant(mat::AbstractMatrix{<:AbstractFloat}) = LinearAlgebra.det(mat)
 determinant(mat::AbstractMatrix{<:Complex{<:AbstractFloat}}) = LinearAlgebra.det(mat)
 
+"""
+    inverse(mat::AbstractMatrix)
+
+Return the inverse of the square matrix `mat`.
+
+For matrices of integers, rationals, and complex numbers thereof, the inverse is
+computed exactly from the cofactor matrix, and the result is a matrix of rationals.
+For matrices of (real or complex) floating point numbers, `LinearAlgebra.inv` is called.
+
+Throws `ArgumentError` if an exact matrix is not square or is empty.
+
+# Examples
+```jldoctest
+julia> using MathExpr
+
+julia> inverse([2 1; 1 3])
+2×2 Matrix{Rational{Int64}}:
+  3//5  -1//5
+ -1//5   2//5
+```
+"""
 function inverse(mat::AbstractMatrix{S}) where {S<:ScalarType}
     n, m = size(mat)
     n != m && throw(ArgumentError("matrix needs to be square"))

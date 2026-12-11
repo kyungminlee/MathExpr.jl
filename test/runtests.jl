@@ -116,6 +116,15 @@ end
     for unary_ftn in [cos, sin, tan, exp, cis, cospi, sinpi, sqrt, log, abs, abs2, sign, conj, conj, real, imag, angle]
         @test parseexpr("$unary_ftn(3.0 + 5.0i)") == unary_ftn(3.0 + 5.0im)
     end
+    # `cispi` in expressions keeps the cospi/sinpi formula, also for complex arguments
+    let z = 0.5 + 0.25im
+        @test parseexpr("cispi(0.5 + 0.25i)") == cospi(z) + im*sinpi(z)
+    end
+    @test parseexpr("cispi(1//2)") == cospi(1//2) + im*sinpi(1//2)
+    # the package does not shadow Base.cispi
+    @test MathExpr.cispi === Base.cispi
+    @test (@test_deprecated parse_expr("2//3 + 1")) == 5//3
+    @test (@test_deprecated parse_expr([1, "2", "3i"])) == [1, 2, 3im]
     @test_throws ArgumentError parseexpr("j")
     @test_throws ArgumentError parseexpr("true ? π : -1")
 end
@@ -130,6 +139,12 @@ end
     @test cleanupnumber(1.5 + 1E-12 + 1.0im, 1E-8) == 1.5 + 1.0im
     @test cleanupnumber([1.0 + 1E-12 + 1.0im, 2.0 - 1E-12 + 2.0im - 1E-12im, 3.0 + 3.0im + 1E-12im], 1E-8) == [1.0 + 1.0im, 2.0 + 2.0im, 3.0 + 3.0im]
     @test cleanupnumber(1//2 + 3im//4, 1E-8) == 1//2 + 3im//4
+
+    @test (@test_deprecated cleanup_number(42, 1E-8)) == 42
+    @test (@test_deprecated cleanup_number(1.5 + 1E-12, 1E-8)) == 1.5
+    @test (@test_deprecated cleanup_number(-1//3, 1E-8)) == -1//3
+    @test (@test_deprecated cleanup_number(1.5 + 1E-12 + 1.0im, 1E-8)) == 1.5 + 1.0im
+    @test (@test_deprecated cleanup_number([1.0 + 1E-12, 2.0 - 1E-12, 3.0], 1E-8)) == [1.0, 2.0, 3.0]
 end
 
 
@@ -159,5 +174,22 @@ end
                 @test a*x + b*y == r
             end
         end
+    end
+
+    @testset "tuple" begin
+        @test tuplelength((1, 2.0, 3)) == 3
+        @test tuplelength(Tuple{Int, Float64}) == 2
+        @test tupleadd((1, 2.0), (3, 4.0)) === (4, 6.0)
+        @test tuplesubtract((1, 2.0), (3, 4.0)) === (-2, -2.0)
+        @test tuplezero((1, 2.0)) === (0, 0.0)
+        @test tuplezero(Tuple{Int, Float64}) === (0, 0.0)
+        @test tupleone((1, 2.0)) === (1, 1.0)
+        @test tupleone(Tuple{Int, Float64}) === (1, 1.0)
+    end
+
+    @testset "choptol!" begin
+        d = Dict("a" => 1.0, "b" => 1E-12, "c" => -2.0, "d" => -1E-12)
+        @test choptol!(d, 1E-8) === d
+        @test d == Dict("a" => 1.0, "c" => -2.0)
     end
 end

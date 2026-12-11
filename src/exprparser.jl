@@ -18,9 +18,9 @@ end
 rdivide(lhs::Number, rhs::Number) = divide(rhs, lhs)
 =#
 
-cispi(arg::Number) = cospi(arg) + im*sinpi(arg)
+cospi_sinpi(arg::Number) = cospi(arg) + im*sinpi(arg)
 
-SYMBOL_DATABASE = Dict(
+const SYMBOL_DATABASE = Dict(
     :i => im,  :im => im,
     :pi => pi,  :π => π,
     :+ => (+),  :- => (-),  :* => (*),  :^ => (^),
@@ -30,7 +30,7 @@ SYMBOL_DATABASE = Dict(
     :cosh => cosh,  :sinh => sinh,  :tanh => tanh,
     :exp => exp,
     :cospi => cospi,  :sinpi => sinpi,
-    :cis => cis,  :cispi => cispi,
+    :cis => cis,  :cispi => cospi_sinpi,
     :sqrt => sqrt,
     :log => log,
     :abs => abs,  :abs2 => abs2,  :sign => sign,
@@ -66,11 +66,47 @@ function evalexpr(expr::Expr)
     end
 end
 
+"""
+    parseexpr(expr)
+
+Parse and evaluate the mathematical expression `expr`.
+
+A `Number` is returned as is. An `AbstractString` is parsed with Julia's parser and
+evaluated using a fixed table of constants (`i`, `im`, `pi`, `π`), arithmetic operators
+(`+`, `-`, `*`, `/`, `//`, `\\`, `^`), and elementary functions
+(`cos`, `sin`, `tan`, `cosh`, `sinh`, `tanh`, `exp`, `cospi`, `sinpi`, `cis`, `cispi`,
+`sqrt`, `log`, `abs`, `abs2`, `sign`, `conj`, `real`, `imag`, `angle`).
+Vector, matrix, and tuple literals are supported.
+An `AbstractArray` is parsed elementwise.
+
+Throws `ArgumentError` for symbols and expressions that are not supported.
+
+# Examples
+```jldoctest
+julia> using MathExpr
+
+julia> parseexpr("2//3 + 1")
+5//3
+
+julia> parseexpr("[1, 2, 3i]")
+3-element Vector{Complex{Int64}}:
+ 1 + 0im
+ 2 + 0im
+ 0 + 3im
+```
+"""
 parseexpr(expr::Number) = expr
 parseexpr(expr::AbstractString) = evalexpr(Meta.parse(expr))
 parseexpr(expr::AbstractArray) = [parseexpr(elem) for elem in expr]
 
 @deprecate parse_expr(x) parseexpr(x)
+
+"""
+    parse_expr(expr)
+
+Deprecated. Use [`parseexpr`](@ref) instead.
+"""
+parse_expr
 
 #= # commented for now
 function parsetable(s::AbstractString)

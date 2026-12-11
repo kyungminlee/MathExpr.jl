@@ -2,7 +2,9 @@ using Documenter, MathExpr
 
 makedocs(;
     modules=[MathExpr],
-    format=Documenter.HTML(),
+    doctest=true,
+    checkdocs=:all,
+    format=Documenter.HTML(prettyurls=!("local" in ARGS)),
     pages=[
         "Home" => "index.md",
     ],
@@ -10,7 +12,9 @@ makedocs(;
     authors="Kyungmin Lee",
 )
 
-deploydocs(;
-    repo="github.com/kyungminlee/MathExpr.jl",
-    devbranch="main",
-)
+if !("local" in ARGS)
+    deploydocs(;
+        repo="github.com/kyungminlee/MathExpr.jl.git",
+        devbranch="main",
+    )
+end
